@@ -1,0 +1,8 @@
+{
+  "id": "dropshot-official-circuit",
+  "name": "Official Circuit Tuning",
+  "version": "0.1.0",
+  "author": "DropShot",
+  "description": "Retunes major Pure Badminton events to clearer World Tour series tiers.",
+  "tags": ["tournaments", "circuit"]
+}

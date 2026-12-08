@@ -1,0 +1,33 @@
+{
+  "name": "DropShot Catalog",
+  "version": "0.2.0",
+  "mods": [
+    {
+      "id": "dropshot-bwf-top20",
+      "name": "BWF Top 20 Singles",
+      "version": "1.0.0",
+      "author": "DropShot",
+      "description": "BWF men's and women's singles top 20 (1 Dec 2026) as career opponents.",
+      "tags": ["players", "official", "bwf", "rankings"],
+      "localFolder": "mods/dropshot-bwf-top20"
+    },
+    {
+      "id": "dropshot-sample-players",
+      "name": "DropShot Sample Players",
+      "version": "0.1.0",
+      "author": "DropShot",
+      "description": "Adds a small set of fictional players into Pure Badminton.",
+      "tags": ["players"],
+      "localFolder": "mods/dropshot-sample-players"
+    },
+    {
+      "id": "dropshot-official-circuit",
+      "name": "Official Circuit Tuning",
+      "version": "0.1.0",
+      "author": "DropShot",
+      "description": "Tunes existing tour events toward Super 1000 / 750 / 500 style series and weeks.",
+      "tags": ["tournaments", "circuit"],
+      "localFolder": "mods/dropshot-official-circuit"
+    }
+  ]
+}

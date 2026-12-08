@@ -1,0 +1,8 @@
+{
+  "id": "dropshot-sample-players",
+  "name": "DropShot Sample Players",
+  "version": "0.1.0",
+  "author": "DropShot",
+  "description": "Adds fictional players for testing DropShot profiles.",
+  "tags": ["players"]
+}

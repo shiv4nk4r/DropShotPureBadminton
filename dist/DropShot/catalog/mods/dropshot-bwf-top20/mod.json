@@ -1,0 +1,13 @@
+{
+    "id":  "dropshot-bwf-top20",
+    "name":  "BWF Top 20 Singles",
+    "version":  "1.0.0",
+    "author":  "DropShot",
+    "description":  "Adds the BWF men\u0027s and women\u0027s singles top 20 (week of 1 Dec 2026) as career opponents.",
+    "tags":  [
+                 "players",
+                 "official",
+                 "bwf",
+                 "rankings"
+             ]
+}

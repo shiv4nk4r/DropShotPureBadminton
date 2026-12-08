@@ -1,0 +1,8 @@
+bin/
+obj/
+.vs/
+tools/decompiled/
+tools/BepInEx_*.zip
+*.user
+*.suo
+.DS_Store

@@ -1,0 +1,68 @@
+{
+  "players": [
+    {
+      "id": "ds_vikram_nair",
+      "createIfMissing": true,
+      "firstName": "Vikram",
+      "lastName": "Nair",
+      "country": "IND",
+      "gender": "m",
+      "height": 183,
+      "leftHanded": false,
+      "isPlayable": true,
+      "singlePoints": 4200,
+      "haircut": "M_1",
+      "eyesColor": "Brown",
+      "stats": {
+        "defense": 78,
+        "power": 84,
+        "precision": 81,
+        "speed": 86,
+        "stamina": 80
+      }
+    },
+    {
+      "id": "ds_mei_lin",
+      "createIfMissing": true,
+      "firstName": "Mei",
+      "lastName": "Lin",
+      "country": "CHN",
+      "gender": "f",
+      "height": 172,
+      "leftHanded": true,
+      "isPlayable": true,
+      "singlePoints": 5100,
+      "haircut": "F_2",
+      "eyesColor": "Black",
+      "stats": {
+        "defense": 88,
+        "power": 79,
+        "precision": 90,
+        "speed": 85,
+        "stamina": 83
+      }
+    },
+    {
+      "id": "ds_jonas_berg",
+      "createIfMissing": true,
+      "firstName": "Jonas",
+      "lastName": "Berg",
+      "country": "DNK",
+      "gender": "m",
+      "height": 188,
+      "leftHanded": false,
+      "isPlayable": true,
+      "singlePoints": 3900,
+      "haircut": "M_6",
+      "beardType": "VanDyke",
+      "eyesColor": "Blue",
+      "stats": {
+        "defense": 74,
+        "power": 91,
+        "precision": 77,
+        "speed": 80,
+        "stamina": 82
+      }
+    }
+  ]
+}

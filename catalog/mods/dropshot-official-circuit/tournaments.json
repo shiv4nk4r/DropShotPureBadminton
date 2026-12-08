@@ -1,0 +1,88 @@
+{
+  "tournaments": [
+    {
+      "id": "EnglandOpen",
+      "series": "Super1000",
+      "countryCode": "GBR",
+      "week": 11,
+      "winPoints": [13000, 11000, 9200, 7200, 5200, 3200, 1300, 650]
+    },
+    {
+      "id": "ChinaOpen",
+      "series": "Super1000",
+      "countryCode": "CHN",
+      "week": 38,
+      "winPoints": [13000, 11000, 9200, 7200, 5200, 3200, 1300, 650]
+    },
+    {
+      "id": "IndonesiaOpen",
+      "series": "Super1000",
+      "countryCode": "IDN",
+      "week": 23,
+      "winPoints": [13000, 11000, 9200, 7200, 5200, 3200, 1300, 650]
+    },
+    {
+      "id": "MalaysiaOpen",
+      "series": "Super1000",
+      "countryCode": "MYS",
+      "week": 3,
+      "winPoints": [13000, 11000, 9200, 7200, 5200, 3200, 1300, 650]
+    },
+    {
+      "id": "DenmarkOpen",
+      "series": "Super750",
+      "countryCode": "DNK",
+      "week": 42,
+      "winPoints": [11000, 9350, 7700, 6050, 4320, 2660, 1060, 520]
+    },
+    {
+      "id": "FrenchOpen",
+      "series": "Super750",
+      "countryCode": "FRA",
+      "week": 44,
+      "winPoints": [11000, 9350, 7700, 6050, 4320, 2660, 1060, 520]
+    },
+    {
+      "id": "JapanOpen",
+      "series": "Super750",
+      "countryCode": "JPN",
+      "week": 34,
+      "winPoints": [11000, 9350, 7700, 6050, 4320, 2660, 1060, 520]
+    },
+    {
+      "id": "IndiaOpen",
+      "series": "Super500",
+      "countryCode": "IND",
+      "week": 4,
+      "winPoints": [9200, 7800, 6420, 5040, 3600, 2220, 880, 430]
+    },
+    {
+      "id": "SingaporeOpen",
+      "series": "Super750",
+      "countryCode": "SGP",
+      "week": 21,
+      "winPoints": [11000, 9350, 7700, 6050, 4320, 2660, 1060, 520]
+    },
+    {
+      "id": "WorldTourFinals",
+      "series": "WorldTournaments",
+      "countryCode": "CHN",
+      "week": 50,
+      "winPoints": [14000, 12000, 10000, 7800, 5700]
+    },
+    {
+      "id": "WorldChampionships",
+      "series": "WorldTournaments",
+      "countryCode": "FRA",
+      "week": 33,
+      "winPoints": [14000, 12000, 10000, 7800, 5700]
+    },
+    {
+      "id": "PolishOpen",
+      "series": "InternationalChallenge",
+      "countryCode": "POL",
+      "week": 13,
+      "winPoints": [4000, 3400, 2800, 2200, 1520, 920, 360, 170]
+    }
+  ]
+}
