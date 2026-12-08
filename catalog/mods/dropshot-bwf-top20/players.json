@@ -12,12 +12,13 @@
                         "isPlayable":  true,
                         "singlePoints":  7632,
                         "stats":  {
-                                      "defense":  92,
-                                      "power":  90,
-                                      "precision":  93,
-                                      "speed":  94,
-                                      "stamina":  95
-                                  }
+                                      "defense":  86,
+                                      "power":  84,
+                                      "precision":  86,
+                                      "speed":  86,
+                                      "stamina":  88
+                                  },
+                        "ranking":  1
                     },
                     {
                         "id":  "bwf_ms_02",
@@ -31,12 +32,13 @@
                         "isPlayable":  true,
                         "singlePoints":  7494,
                         "stats":  {
-                                      "defense":  88,
-                                      "power":  91,
-                                      "precision":  90,
-                                      "speed":  90,
-                                      "stamina":  92
-                                  }
+                                      "defense":  82,
+                                      "power":  84,
+                                      "precision":  84,
+                                      "speed":  84,
+                                      "stamina":  86
+                                  },
+                        "ranking":  2
                     },
                     {
                         "id":  "bwf_ms_03",
@@ -50,12 +52,13 @@
                         "isPlayable":  true,
                         "singlePoints":  7359,
                         "stats":  {
-                                      "defense":  90,
-                                      "power":  93,
-                                      "precision":  91,
-                                      "speed":  89,
-                                      "stamina":  91
-                                  }
+                                      "defense":  84,
+                                      "power":  86,
+                                      "precision":  84,
+                                      "speed":  82,
+                                      "stamina":  84
+                                  },
+                        "ranking":  3
                     },
                     {
                         "id":  "bwf_ms_04",
@@ -69,12 +72,13 @@
                         "isPlayable":  true,
                         "singlePoints":  7020,
                         "stats":  {
-                                      "defense":  87,
-                                      "power":  88,
-                                      "precision":  89,
-                                      "speed":  91,
-                                      "stamina":  90
-                                  }
+                                      "defense":  82,
+                                      "power":  82,
+                                      "precision":  82,
+                                      "speed":  84,
+                                      "stamina":  84
+                                  },
+                        "ranking":  4
                     },
                     {
                         "id":  "bwf_ms_05",
@@ -88,13 +92,14 @@
                         "isPlayable":  true,
                         "singlePoints":  6852,
                         "stats":  {
-                                      "defense":  90,
-                                      "power":  89,
-                                      "precision":  91,
-                                      "speed":  87,
-                                      "stamina":  88
+                                      "defense":  84,
+                                      "power":  82,
+                                      "precision":  84,
+                                      "speed":  82,
+                                      "stamina":  82
                                   },
-                        "lastNameFirst":  true
+                        "lastNameFirst":  true,
+                        "ranking":  5
                     },
                     {
                         "id":  "bwf_ms_06",
@@ -108,12 +113,13 @@
                         "isPlayable":  true,
                         "singlePoints":  6797,
                         "stats":  {
-                                      "defense":  86,
-                                      "power":  90,
-                                      "precision":  88,
-                                      "speed":  92,
-                                      "stamina":  89
-                                  }
+                                      "defense":  80,
+                                      "power":  84,
+                                      "precision":  82,
+                                      "speed":  86,
+                                      "stamina":  82
+                                  },
+                        "ranking":  6
                     },
                     {
                         "id":  "bwf_ms_07",
@@ -127,13 +133,14 @@
                         "isPlayable":  true,
                         "singlePoints":  6627,
                         "stats":  {
-                                      "defense":  91,
-                                      "power":  92,
-                                      "precision":  92,
-                                      "speed":  91,
-                                      "stamina":  90
+                                      "defense":  84,
+                                      "power":  86,
+                                      "precision":  86,
+                                      "speed":  84,
+                                      "stamina":  84
                                   },
-                        "lastNameFirst":  true
+                        "lastNameFirst":  true,
+                        "ranking":  7
                     },
                     {
                         "id":  "bwf_ms_08",
@@ -147,12 +154,13 @@
                         "isPlayable":  true,
                         "singlePoints":  6553,
                         "stats":  {
-                                      "defense":  87,
-                                      "power":  94,
-                                      "precision":  88,
-                                      "speed":  88,
-                                      "stamina":  89
-                                  }
+                                      "defense":  82,
+                                      "power":  86,
+                                      "precision":  82,
+                                      "speed":  82,
+                                      "stamina":  82
+                                  },
+                        "ranking":  8
                     },
                     {
                         "id":  "bwf_ms_09",
@@ -166,12 +174,13 @@
                         "isPlayable":  true,
                         "singlePoints":  6299,
                         "stats":  {
-                                      "defense":  92,
-                                      "power":  85,
-                                      "precision":  93,
-                                      "speed":  93,
-                                      "stamina":  91
-                                  }
+                                      "defense":  86,
+                                      "power":  80,
+                                      "precision":  86,
+                                      "speed":  86,
+                                      "stamina":  84
+                                  },
+                        "ranking":  9
                     },
                     {
                         "id":  "bwf_ms_10",
@@ -185,12 +194,13 @@
                         "isPlayable":  true,
                         "singlePoints":  6172,
                         "stats":  {
-                                      "defense":  86,
-                                      "power":  88,
-                                      "precision":  87,
-                                      "speed":  90,
-                                      "stamina":  88
-                                  }
+                                      "defense":  80,
+                                      "power":  82,
+                                      "precision":  82,
+                                      "speed":  84,
+                                      "stamina":  82
+                                  },
+                        "ranking":  10
                     },
                     {
                         "id":  "bwf_ms_11",
@@ -204,12 +214,13 @@
                         "isPlayable":  true,
                         "singlePoints":  5844,
                         "stats":  {
-                                      "defense":  85,
-                                      "power":  89,
-                                      "precision":  88,
-                                      "speed":  89,
-                                      "stamina":  87
-                                  }
+                                      "defense":  80,
+                                      "power":  82,
+                                      "precision":  82,
+                                      "speed":  82,
+                                      "stamina":  82
+                                  },
+                        "ranking":  11
                     },
                     {
                         "id":  "bwf_ms_12",
@@ -223,13 +234,14 @@
                         "isPlayable":  true,
                         "singlePoints":  5752,
                         "stats":  {
-                                      "defense":  84,
-                                      "power":  91,
-                                      "precision":  86,
-                                      "speed":  90,
-                                      "stamina":  86
+                                      "defense":  80,
+                                      "power":  84,
+                                      "precision":  80,
+                                      "speed":  84,
+                                      "stamina":  80
                                   },
-                        "lastNameFirst":  true
+                        "lastNameFirst":  true,
+                        "ranking":  12
                     },
                     {
                         "id":  "bwf_ms_13",
@@ -243,12 +255,13 @@
                         "isPlayable":  true,
                         "singlePoints":  5504,
                         "stats":  {
-                                      "defense":  85,
-                                      "power":  90,
-                                      "precision":  87,
-                                      "speed":  86,
-                                      "stamina":  87
-                                  }
+                                      "defense":  80,
+                                      "power":  84,
+                                      "precision":  82,
+                                      "speed":  80,
+                                      "stamina":  82
+                                  },
+                        "ranking":  13
                     },
                     {
                         "id":  "bwf_ms_14",
@@ -262,13 +275,14 @@
                         "isPlayable":  true,
                         "singlePoints":  5290,
                         "stats":  {
-                                      "defense":  86,
-                                      "power":  86,
-                                      "precision":  88,
-                                      "speed":  88,
-                                      "stamina":  85
+                                      "defense":  80,
+                                      "power":  80,
+                                      "precision":  82,
+                                      "speed":  82,
+                                      "stamina":  80
                                   },
-                        "lastNameFirst":  true
+                        "lastNameFirst":  true,
+                        "ranking":  14
                     },
                     {
                         "id":  "bwf_ms_15",
@@ -282,12 +296,13 @@
                         "isPlayable":  true,
                         "singlePoints":  5225,
                         "stats":  {
-                                      "defense":  88,
-                                      "power":  84,
-                                      "precision":  89,
-                                      "speed":  91,
-                                      "stamina":  86
-                                  }
+                                      "defense":  82,
+                                      "power":  80,
+                                      "precision":  82,
+                                      "speed":  84,
+                                      "stamina":  80
+                                  },
+                        "ranking":  15
                     },
                     {
                         "id":  "bwf_ms_16",
@@ -301,12 +316,13 @@
                         "isPlayable":  true,
                         "singlePoints":  5002,
                         "stats":  {
-                                      "defense":  85,
-                                      "power":  85,
-                                      "precision":  87,
-                                      "speed":  89,
-                                      "stamina":  85
-                                  }
+                                      "defense":  80,
+                                      "power":  80,
+                                      "precision":  82,
+                                      "speed":  82,
+                                      "stamina":  80
+                                  },
+                        "ranking":  16
                     },
                     {
                         "id":  "bwf_ms_17",
@@ -320,13 +336,14 @@
                         "isPlayable":  true,
                         "singlePoints":  4782,
                         "stats":  {
-                                      "defense":  84,
-                                      "power":  90,
-                                      "precision":  86,
-                                      "speed":  87,
-                                      "stamina":  85
+                                      "defense":  80,
+                                      "power":  84,
+                                      "precision":  80,
+                                      "speed":  82,
+                                      "stamina":  80
                                   },
-                        "lastNameFirst":  true
+                        "lastNameFirst":  true,
+                        "ranking":  17
                     },
                     {
                         "id":  "bwf_ms_18",
@@ -340,12 +357,13 @@
                         "isPlayable":  true,
                         "singlePoints":  4775,
                         "stats":  {
-                                      "defense":  84,
-                                      "power":  86,
-                                      "precision":  85,
-                                      "speed":  88,
-                                      "stamina":  86
-                                  }
+                                      "defense":  80,
+                                      "power":  80,
+                                      "precision":  80,
+                                      "speed":  82,
+                                      "stamina":  80
+                                  },
+                        "ranking":  18
                     },
                     {
                         "id":  "bwf_ms_19",
@@ -359,13 +377,14 @@
                         "isPlayable":  true,
                         "singlePoints":  4739,
                         "stats":  {
-                                      "defense":  83,
-                                      "power":  85,
-                                      "precision":  86,
-                                      "speed":  87,
-                                      "stamina":  84
+                                      "defense":  78,
+                                      "power":  80,
+                                      "precision":  80,
+                                      "speed":  82,
+                                      "stamina":  80
                                   },
-                        "lastNameFirst":  true
+                        "lastNameFirst":  true,
+                        "ranking":  19
                     },
                     {
                         "id":  "bwf_ms_20",
@@ -379,12 +398,13 @@
                         "isPlayable":  true,
                         "singlePoints":  4563,
                         "stats":  {
-                                      "defense":  83,
-                                      "power":  84,
-                                      "precision":  84,
-                                      "speed":  86,
-                                      "stamina":  84
-                                  }
+                                      "defense":  78,
+                                      "power":  80,
+                                      "precision":  80,
+                                      "speed":  80,
+                                      "stamina":  80
+                                  },
+                        "ranking":  20
                     },
                     {
                         "id":  "bwf_ws_01",
@@ -398,13 +418,14 @@
                         "isPlayable":  true,
                         "singlePoints":  10191,
                         "stats":  {
-                                      "defense":  95,
-                                      "power":  92,
-                                      "precision":  96,
-                                      "speed":  96,
-                                      "stamina":  97
+                                      "defense":  88,
+                                      "power":  86,
+                                      "precision":  88,
+                                      "speed":  88,
+                                      "stamina":  88
                                   },
-                        "lastNameFirst":  true
+                        "lastNameFirst":  true,
+                        "ranking":  1
                     },
                     {
                         "id":  "bwf_ws_02",
@@ -418,12 +439,13 @@
                         "isPlayable":  true,
                         "singlePoints":  8644,
                         "stats":  {
-                                      "defense":  94,
-                                      "power":  88,
-                                      "precision":  95,
-                                      "speed":  95,
-                                      "stamina":  94
-                                  }
+                                      "defense":  86,
+                                      "power":  82,
+                                      "precision":  88,
+                                      "speed":  88,
+                                      "stamina":  86
+                                  },
+                        "ranking":  2
                     },
                     {
                         "id":  "bwf_ws_03",
@@ -437,13 +459,14 @@
                         "isPlayable":  true,
                         "singlePoints":  8574,
                         "stats":  {
-                                      "defense":  92,
-                                      "power":  91,
-                                      "precision":  94,
-                                      "speed":  93,
-                                      "stamina":  93
+                                      "defense":  86,
+                                      "power":  84,
+                                      "precision":  86,
+                                      "speed":  86,
+                                      "stamina":  86
                                   },
-                        "lastNameFirst":  true
+                        "lastNameFirst":  true,
+                        "ranking":  3
                     },
                     {
                         "id":  "bwf_ws_04",
@@ -457,13 +480,14 @@
                         "isPlayable":  true,
                         "singlePoints":  7279,
                         "stats":  {
-                                      "defense":  93,
-                                      "power":  89,
-                                      "precision":  93,
-                                      "speed":  92,
-                                      "stamina":  92
+                                      "defense":  86,
+                                      "power":  82,
+                                      "precision":  86,
+                                      "speed":  86,
+                                      "stamina":  86
                                   },
-                        "lastNameFirst":  true
+                        "lastNameFirst":  true,
+                        "ranking":  4
                     },
                     {
                         "id":  "bwf_ws_05",
@@ -477,12 +501,13 @@
                         "isPlayable":  true,
                         "singlePoints":  6230,
                         "stats":  {
-                                      "defense":  90,
-                                      "power":  90,
-                                      "precision":  92,
-                                      "speed":  91,
-                                      "stamina":  90
-                                  }
+                                      "defense":  84,
+                                      "power":  84,
+                                      "precision":  86,
+                                      "speed":  84,
+                                      "stamina":  84
+                                  },
+                        "ranking":  5
                     },
                     {
                         "id":  "bwf_ws_06",
@@ -496,12 +521,13 @@
                         "isPlayable":  true,
                         "singlePoints":  6202,
                         "stats":  {
-                                      "defense":  87,
-                                      "power":  94,
-                                      "precision":  89,
-                                      "speed":  88,
-                                      "stamina":  90
-                                  }
+                                      "defense":  82,
+                                      "power":  86,
+                                      "precision":  82,
+                                      "speed":  82,
+                                      "stamina":  84
+                                  },
+                        "ranking":  6
                     },
                     {
                         "id":  "bwf_ws_07",
@@ -515,12 +541,13 @@
                         "isPlayable":  true,
                         "singlePoints":  6086,
                         "stats":  {
-                                      "defense":  89,
-                                      "power":  87,
-                                      "precision":  90,
-                                      "speed":  90,
-                                      "stamina":  89
-                                  }
+                                      "defense":  82,
+                                      "power":  82,
+                                      "precision":  84,
+                                      "speed":  84,
+                                      "stamina":  82
+                                  },
+                        "ranking":  7
                     },
                     {
                         "id":  "bwf_ws_08",
@@ -534,12 +561,13 @@
                         "isPlayable":  true,
                         "singlePoints":  6016,
                         "stats":  {
-                                      "defense":  90,
-                                      "power":  86,
-                                      "precision":  91,
-                                      "speed":  92,
-                                      "stamina":  88
-                                  }
+                                      "defense":  84,
+                                      "power":  80,
+                                      "precision":  84,
+                                      "speed":  86,
+                                      "stamina":  82
+                                  },
+                        "ranking":  8
                     },
                     {
                         "id":  "bwf_ws_09",
@@ -553,12 +581,13 @@
                         "isPlayable":  true,
                         "singlePoints":  5825,
                         "stats":  {
-                                      "defense":  88,
-                                      "power":  87,
-                                      "precision":  89,
-                                      "speed":  89,
-                                      "stamina":  88
-                                  }
+                                      "defense":  82,
+                                      "power":  82,
+                                      "precision":  82,
+                                      "speed":  82,
+                                      "stamina":  82
+                                  },
+                        "ranking":  9
                     },
                     {
                         "id":  "bwf_ws_10",
@@ -572,12 +601,13 @@
                         "isPlayable":  true,
                         "singlePoints":  5713,
                         "stats":  {
-                                      "defense":  91,
-                                      "power":  85,
-                                      "precision":  92,
-                                      "speed":  93,
-                                      "stamina":  90
-                                  }
+                                      "defense":  84,
+                                      "power":  80,
+                                      "precision":  86,
+                                      "speed":  86,
+                                      "stamina":  84
+                                  },
+                        "ranking":  10
                     },
                     {
                         "id":  "bwf_ws_11",
@@ -591,13 +621,14 @@
                         "isPlayable":  true,
                         "singlePoints":  5392,
                         "stats":  {
-                                      "defense":  89,
-                                      "power":  88,
-                                      "precision":  90,
-                                      "speed":  89,
-                                      "stamina":  88
+                                      "defense":  82,
+                                      "power":  82,
+                                      "precision":  84,
+                                      "speed":  82,
+                                      "stamina":  82
                                   },
-                        "lastNameFirst":  true
+                        "lastNameFirst":  true,
+                        "ranking":  11
                     },
                     {
                         "id":  "bwf_ws_12",
@@ -611,12 +642,13 @@
                         "isPlayable":  true,
                         "singlePoints":  4828,
                         "stats":  {
-                                      "defense":  86,
-                                      "power":  86,
-                                      "precision":  87,
-                                      "speed":  87,
-                                      "stamina":  87
-                                  }
+                                      "defense":  80,
+                                      "power":  80,
+                                      "precision":  82,
+                                      "speed":  82,
+                                      "stamina":  82
+                                  },
+                        "ranking":  12
                     },
                     {
                         "id":  "bwf_ws_13",
@@ -630,13 +662,14 @@
                         "isPlayable":  true,
                         "singlePoints":  4816,
                         "stats":  {
-                                      "defense":  87,
-                                      "power":  87,
-                                      "precision":  88,
-                                      "speed":  88,
-                                      "stamina":  86
+                                      "defense":  82,
+                                      "power":  82,
+                                      "precision":  82,
+                                      "speed":  82,
+                                      "stamina":  80
                                   },
-                        "lastNameFirst":  true
+                        "lastNameFirst":  true,
+                        "ranking":  13
                     },
                     {
                         "id":  "bwf_ws_14",
@@ -650,13 +683,14 @@
                         "isPlayable":  true,
                         "singlePoints":  4545,
                         "stats":  {
-                                      "defense":  86,
-                                      "power":  85,
-                                      "precision":  87,
-                                      "speed":  87,
-                                      "stamina":  85
+                                      "defense":  80,
+                                      "power":  80,
+                                      "precision":  82,
+                                      "speed":  82,
+                                      "stamina":  80
                                   },
-                        "lastNameFirst":  true
+                        "lastNameFirst":  true,
+                        "ranking":  14
                     },
                     {
                         "id":  "bwf_ws_15",
@@ -670,12 +704,13 @@
                         "isPlayable":  true,
                         "singlePoints":  4526,
                         "stats":  {
-                                      "defense":  85,
-                                      "power":  86,
-                                      "precision":  86,
-                                      "speed":  86,
-                                      "stamina":  86
-                                  }
+                                      "defense":  80,
+                                      "power":  80,
+                                      "precision":  80,
+                                      "speed":  80,
+                                      "stamina":  80
+                                  },
+                        "ranking":  15
                     },
                     {
                         "id":  "bwf_ws_16",
@@ -689,13 +724,14 @@
                         "isPlayable":  true,
                         "singlePoints":  4500,
                         "stats":  {
-                                      "defense":  85,
-                                      "power":  84,
-                                      "precision":  86,
-                                      "speed":  87,
-                                      "stamina":  85
+                                      "defense":  80,
+                                      "power":  80,
+                                      "precision":  80,
+                                      "speed":  82,
+                                      "stamina":  80
                                   },
-                        "lastNameFirst":  true
+                        "lastNameFirst":  true,
+                        "ranking":  16
                     },
                     {
                         "id":  "bwf_ws_17",
@@ -709,12 +745,13 @@
                         "isPlayable":  true,
                         "singlePoints":  4500,
                         "stats":  {
-                                      "defense":  86,
-                                      "power":  83,
-                                      "precision":  87,
-                                      "speed":  89,
-                                      "stamina":  85
-                                  }
+                                      "defense":  80,
+                                      "power":  78,
+                                      "precision":  82,
+                                      "speed":  82,
+                                      "stamina":  80
+                                  },
+                        "ranking":  17
                     },
                     {
                         "id":  "bwf_ws_18",
@@ -728,12 +765,13 @@
                         "isPlayable":  true,
                         "singlePoints":  4500,
                         "stats":  {
-                                      "defense":  85,
-                                      "power":  84,
-                                      "precision":  86,
-                                      "speed":  90,
-                                      "stamina":  84
-                                  }
+                                      "defense":  80,
+                                      "power":  80,
+                                      "precision":  80,
+                                      "speed":  84,
+                                      "stamina":  80
+                                  },
+                        "ranking":  18
                     },
                     {
                         "id":  "bwf_ws_19",
@@ -747,12 +785,13 @@
                         "isPlayable":  true,
                         "singlePoints":  4500,
                         "stats":  {
-                                      "defense":  84,
-                                      "power":  85,
-                                      "precision":  85,
-                                      "speed":  85,
-                                      "stamina":  85
-                                  }
+                                      "defense":  80,
+                                      "power":  80,
+                                      "precision":  80,
+                                      "speed":  80,
+                                      "stamina":  80
+                                  },
+                        "ranking":  19
                     },
                     {
                         "id":  "bwf_ws_20",
@@ -766,12 +805,13 @@
                         "isPlayable":  true,
                         "singlePoints":  4500,
                         "stats":  {
-                                      "defense":  84,
-                                      "power":  83,
-                                      "precision":  85,
-                                      "speed":  86,
-                                      "stamina":  84
-                                  }
+                                      "defense":  80,
+                                      "power":  78,
+                                      "precision":  80,
+                                      "speed":  80,
+                                      "stamina":  80
+                                  },
+                        "ranking":  20
                     }
                 ],
     "hideDefaultPlayers":  true

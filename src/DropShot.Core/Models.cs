@@ -32,6 +32,8 @@ public sealed class ModManifest
     public string Author { get; set; } = "";
     public string Description { get; set; } = "";
     public List<string> Tags { get; set; } = new();
+    /// <summary>Plugin feature flags, e.g. "ai-spectator".</summary>
+    public List<string> Features { get; set; } = new();
     public string? DownloadUrl { get; set; }
 }
 
@@ -50,6 +52,7 @@ public sealed class CatalogEntry
     public string Author { get; set; } = "";
     public string Description { get; set; } = "";
     public List<string> Tags { get; set; } = new();
+    public List<string> Features { get; set; } = new();
     public string? LocalFolder { get; set; }
     public string? DownloadUrl { get; set; }
 }
@@ -85,6 +88,8 @@ public sealed class PlayerPatch
     public int? SinglePoints { get; set; }
     public int? ServeReceiveId { get; set; }
     public bool? IsPlayable { get; set; }
+    /// <summary>BWF world ranking position (1 = #1).</summary>
+    public int? Ranking { get; set; }
     public PlayerStatsPatch? Stats { get; set; }
 }
 

@@ -95,6 +95,10 @@ internal static class CharacterApplicator
                 TryApplyCountryOutfit(character);
             }
 
+            var ranking = patch.Ranking ?? TryParseRankingFromId(patch.Id);
+            if (ranking.HasValue)
+                PlayerRankingService.Register(character.id, ranking.Value, character.gender);
+
             updated++;
         }
 
@@ -289,6 +293,17 @@ internal static class CharacterApplicator
     private static bool IsDropShotId(string id) =>
         id.StartsWith("bwf_", StringComparison.OrdinalIgnoreCase) ||
         id.StartsWith("ds_", StringComparison.OrdinalIgnoreCase);
+
+    private static int? TryParseRankingFromId(string id)
+    {
+        // bwf_ms_06 / bwf_ws_12
+        if (string.IsNullOrWhiteSpace(id) || id.Length < 10)
+            return null;
+        if (!id.StartsWith("bwf_", StringComparison.OrdinalIgnoreCase))
+            return null;
+        var tail = id.Substring(id.LastIndexOf('_') + 1);
+        return int.TryParse(tail, out var rank) && rank > 0 ? rank : null;
+    }
 
     private static void ApplyFields(CharacterInfo character, PlayerPatch patch)
     {

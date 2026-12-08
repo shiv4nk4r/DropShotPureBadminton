@@ -28,9 +28,18 @@ public sealed class DropShotPlugin : BaseUnityPlugin
             TryPatch(typeof(PortraitPatches), "portrait");
             TryPatch(typeof(ResourcesApiPortraitPatch), "resources-api");
             TryPatch(typeof(CharacterGridPortraitFix), "character-grid");
+            TryPatch(typeof(CharacterGridLayoutScrollPatch), "character-grid-layout-scroll");
             TryPatch(typeof(CharacterGridScrollNavPatch), "character-grid-scroll");
             TryPatch(typeof(CharacterMenuPlayableFilter), "character-playable-filter");
+            TryPatch(typeof(CharacterInfosRankPatch), "character-rank-ui");
+            TryPatch(typeof(TeamsSelectionCanProceedPatch), "ai-spectator-teams-gate");
+            TryPatch(typeof(TeamsSelectionInitializePatch), "ai-spectator-teams-init");
+            TryPatch(typeof(TeamsSelectionSavePatch), "ai-spectator-teams-save");
+            TryPatch(typeof(MainMenuNextSpectatorPatch), "ai-spectator-next");
+            TryPatch(typeof(CharacterMenuSpectatorPickerPatch), "ai-spectator-character-picker");
             Log.LogInfo("DropShot initialization finished (v" + PluginInfo.Version + ").");
+            if (FeatureFlags.AiSpectatorEnabled)
+                Log.LogInfo("Feature enabled: AI vs AI Spectator.");
         }
         catch (Exception ex)
         {
@@ -79,7 +88,7 @@ internal static class PluginInfo
 {
     public const string Guid = "com.dropshot.purebadminton";
     public const string Name = "DropShot";
-    public const string Version = "0.1.6";
+    public const string Version = "0.2.2";
 }
 
 internal static class ModRuntime
@@ -105,6 +114,7 @@ internal static class ModRuntime
 
             var library = new ModLibrary();
             PortraitService.Reset();
+            PlayerRankingService.Reset();
             RegisterPortraitFolders(profiles, library);
             DropShotPlugin.Log.LogInfo($"Portrait folders registered: {PortraitService.FolderCount}");
             var (players, _, hideDefaultPlayers) = library.LoadActiveModContent(profiles);

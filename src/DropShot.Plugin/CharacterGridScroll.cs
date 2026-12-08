@@ -7,15 +7,29 @@ using UnityEngine.UI;
 namespace DropShot.Plugin;
 
 /// <summary>
-/// Makes CharacterMenuManager.CharactersGrid vertically scrollable when the roster overflows.
+/// Keyboard/gamepad selection scrolling for the character grid.
+/// Does not reparent or replace ScrollRect (that previously collapsed the UI).
+/// Shifts CustomGridLayout rows via a Y offset and clips with RectMask2D.
 /// </summary>
 internal static class CharacterGridScroll
 {
     private const string ScrollRootName = "DropShotCharacterScroll";
     private const string ViewportName = "DropShotScrollViewport";
 
+    /// <summary>Pixels to shift layout upward (positive = show lower rows).</summary>
+    private static float _scrollOffsetY;
+    private static int _cols = 5;
+    private static float _cellY = 96f;
+    private static float _spacingY = 8f;
+    private static float _viewportHeight = 800f;
+    private static Component? _grid;
+
+    public static float ScrollOffsetY => _scrollOffsetY;
+
     public static void EnsureScrollable(object menuManager)
     {
+        RestoreOriginalHierarchy(menuManager);
+
         var gridObj = AccessTools.Field(menuManager.GetType(), "CharactersGrid")?.GetValue(menuManager);
         if (gridObj is not Component grid)
             return;
@@ -24,54 +38,44 @@ internal static class CharacterGridScroll
         if (gridRt == null)
             return;
 
-        var doubles = AccessTools.Field(menuManager.GetType(), "qbz")?.GetValue(menuManager) as bool? ?? false;
-        var scrollRootRt = EnsureHierarchy(grid, gridRt, doubles, out var viewportRt);
-
-        ConfigureContent(gridRt);
-        Canvas.ForceUpdateCanvases();
-
-        if (scrollRootRt.rect.width < 32f)
+        var width = gridRt.rect.width;
+        var height = gridRt.rect.height;
+        if (width < 32f || height < 32f)
         {
-            // Parent layout not ready yet — keep hierarchy, caller should retry next frame.
             DropShotPlugin.Log.LogWarning(
-                $"Character grid scroll waiting for layout (viewport={scrollRootRt.rect.width:0}x{scrollRootRt.rect.height:0}).");
+                $"Character grid scroll skipped — grid rect not ready ({width:0}x{height:0}).");
             return;
         }
 
-        ResizeContent(grid, gridRt, scrollRootRt);
-        ConfigureScrollRect(scrollRootRt.gameObject, viewportRt, gridRt);
+        _grid = grid;
+        _viewportHeight = height;
 
-        var scroll = scrollRootRt.GetComponent<ScrollRect>();
-        if (scroll != null)
-            scroll.verticalNormalizedPosition = 1f;
+        if (grid.GetComponent<RectMask2D>() == null)
+            grid.gameObject.AddComponent<RectMask2D>();
 
+        CacheLayoutMetrics(grid, width);
+        _scrollOffsetY = 0f;
+        ForceRelayout(grid);
+
+        var rows = Mathf.Max(1, Mathf.CeilToInt(grid.transform.childCount / (float)Mathf.Max(1, _cols)));
+        var contentH = _spacingY + rows * (_cellY + _spacingY);
         DropShotPlugin.Log.LogInfo(
-            $"Character grid scroll ready: children={grid.transform.childCount}, " +
-            $"viewport={scrollRootRt.rect.width:0}x{scrollRootRt.rect.height:0}, contentH={gridRt.rect.height:0}");
+            $"Character grid selection-scroll ready: children={grid.transform.childCount}, " +
+            $"cols={_cols}, rows={rows}, viewportH={height:0}, contentH={contentH:0}");
     }
 
     public static IEnumerator EnsureScrollableWhenReady(object menuManager)
     {
-        // Layout often reports width=0 during Initialize; wait until the rect is real.
-        for (var i = 0; i < 10; i++)
+        for (var i = 0; i < 8; i++)
         {
             yield return null;
             EnsureScrollable(menuManager);
-
-            var gridObj = AccessTools.Field(menuManager.GetType(), "CharactersGrid")?.GetValue(menuManager);
-            if (gridObj is not Component grid)
-                yield break;
-
-            var root = grid.GetComponentInParent<ScrollRect>()?.GetComponent<RectTransform>()
-                       ?? grid.transform.parent?.parent as RectTransform;
-            if (root != null && root.rect.width >= 32f)
+            if (_grid != null && _viewportHeight >= 32f && _cols > 0)
             {
                 ScrollSelectionIntoView(menuManager);
                 yield break;
             }
         }
-
-        DropShotPlugin.Log.LogError("Character grid scroll failed to obtain a non-zero viewport width.");
     }
 
     public static void ScrollSelectionIntoView(object menuManager)
@@ -82,45 +86,19 @@ internal static class CharacterGridScroll
             if (gridObj is not Component grid)
                 return;
 
-            var roster = FindRoster(menuManager);
-            var players = AccessTools.Field(menuManager.GetType(), "Players")?.GetValue(menuManager) as System.Collections.IEnumerable
-                          ?? AccessTools.Property(menuManager.GetType(), "Players")?.GetValue(menuManager) as System.Collections.IEnumerable;
-            if (roster == null || players == null)
-                return;
+            _grid = grid;
+            var gridRt = grid.GetComponent<RectTransform>();
+            if (gridRt != null && gridRt.rect.height >= 32f)
+                _viewportHeight = gridRt.rect.height;
 
-            string? selectedId = null;
-            foreach (var player in players)
-            {
-                var confirmed = AccessTools.Property(player.GetType(), "okg")?.GetValue(player) as bool?;
-                if (confirmed == true)
-                    continue;
-                selectedId = AccessTools.Property(player.GetType(), "okf")?.GetValue(player) as string;
-                if (!string.IsNullOrEmpty(selectedId))
-                    break;
-            }
+            CacheLayoutMetrics(grid, gridRt != null ? Mathf.Max(32f, gridRt.rect.width) : 800f);
 
-            if (string.IsNullOrEmpty(selectedId))
-                return;
-
-            var index = -1;
-            for (var i = 0; i < roster.Count; i++)
-            {
-                var info = roster[i];
-                if (info == null)
-                    continue;
-                var id = AccessTools.Field(info.GetType(), "id")?.GetValue(info) as string
-                         ?? AccessTools.Property(info.GetType(), "id")?.GetValue(info) as string;
-                if (string.Equals(id, selectedId, StringComparison.Ordinal))
-                {
-                    index = i;
-                    break;
-                }
-            }
-
+            // Prefer the index just assigned by navigation (most reliable).
+            var index = FindSelectedIndex(menuManager);
             if (index < 0)
                 return;
 
-            ScrollIndexIntoView(grid, index);
+            ScrollIndexIntoView(index);
         }
         catch (Exception ex)
         {
@@ -128,214 +106,191 @@ internal static class CharacterGridScroll
         }
     }
 
-    private static System.Collections.IList? FindRoster(object menuManager)
+    public static void ApplyLayoutOffset(Component grid)
     {
-        var type = menuManager.GetType();
-        foreach (var name in new[] { "qby", "Characters", "characters", "Roster" })
-        {
-            var value = AccessTools.Field(type, name)?.GetValue(menuManager)
-                        ?? AccessTools.Property(type, name)?.GetValue(menuManager);
-            if (value is System.Collections.IList list)
-                return list;
-        }
+        if (_grid != null && !ReferenceEquals(grid, _grid))
+            return;
+        if (_scrollOffsetY <= 0.01f)
+            return;
 
-        foreach (var field in AccessTools.GetDeclaredFields(type))
+        // CustomGridLayout places children with SetChildAlongAxis from the TOP.
+        // Re-apply vertical insets with scroll subtracted so lower rows move into view.
+        var cellSize = ReadVector2Field(grid, "CellSize", new Vector2(96f, 96f));
+        var setChild = AccessTools.Method(typeof(LayoutGroup), "SetChildAlongAxis",
+            new[] { typeof(RectTransform), typeof(int), typeof(float), typeof(float) });
+        if (setChild == null)
+            return;
+
+        var nkw = AccessTools.Property(grid.GetType(), "nkw")?.GetValue(grid) as int? ?? _cols;
+        if (nkw <= 0)
+            nkw = _cols;
+        if (nkw <= 0)
+            return;
+
+        var width = ((RectTransform)grid.transform).rect.width;
+        var spacing = (width - cellSize.x * nkw) / (nkw + 1);
+        if (spacing < 0f)
+            spacing = ReadIntField(grid, "MinSpacing", 8);
+
+        var layout = grid as LayoutGroup;
+        if (layout == null)
+            return;
+
+        var rectChildren = AccessTools.Property(typeof(LayoutGroup), "rectChildren")?.GetValue(layout) as System.Collections.IList;
+        if (rectChildren == null)
+            return;
+
+        for (var i = 0; i < rectChildren.Count; i++)
         {
-            if (!typeof(System.Collections.IList).IsAssignableFrom(field.FieldType))
+            if (rectChildren[i] is not RectTransform rect)
                 continue;
-            if (field.GetValue(menuManager) is System.Collections.IList list && list.Count > 0)
+            var row = i / nkw;
+            var pos2 = spacing + (cellSize.y + spacing) * row - _scrollOffsetY;
+            setChild.Invoke(layout, new object[] { rect, 1, pos2, cellSize.y });
+        }
+    }
+
+    public static void RestoreOriginalHierarchy(object menuManager)
+    {
+        try
+        {
+            var gridObj = AccessTools.Field(menuManager.GetType(), "CharactersGrid")?.GetValue(menuManager);
+            if (gridObj is not Component grid)
+                return;
+
+            var gridRt = grid.GetComponent<RectTransform>();
+            if (gridRt == null)
+                return;
+
+            if (grid.transform.parent == null || grid.transform.parent.name != ViewportName)
+                return;
+
+            var viewport = grid.transform.parent;
+            var scrollRoot = viewport.parent;
+            if (scrollRoot == null || scrollRoot.name != ScrollRootName)
+                return;
+
+            var originalParent = scrollRoot.parent;
+            var siblingIndex = scrollRoot.GetSiblingIndex();
+            var rootRt = scrollRoot as RectTransform;
+
+            grid.transform.SetParent(originalParent, false);
+            grid.transform.SetSiblingIndex(siblingIndex);
+
+            if (rootRt != null)
             {
-                var first = list[0];
-                if (first != null && first.GetType().Name.Contains("CharacterInfo"))
-                    return list;
+                gridRt.anchorMin = rootRt.anchorMin;
+                gridRt.anchorMax = rootRt.anchorMax;
+                gridRt.pivot = rootRt.pivot;
+                gridRt.anchoredPosition = rootRt.anchoredPosition;
+                gridRt.sizeDelta = rootRt.sizeDelta;
+                gridRt.offsetMin = rootRt.offsetMin;
+                gridRt.offsetMax = rootRt.offsetMax;
+                gridRt.localScale = Vector3.one;
             }
+
+            var doubles = AccessTools.Field(menuManager.GetType(), "qbz")?.GetValue(menuManager) as bool? ?? false;
+            var max = gridRt.anchorMax;
+            gridRt.anchorMax = new Vector2(doubles ? 0.7f : 1f, max.y);
+
+            UnityEngine.Object.Destroy(scrollRoot.gameObject);
+            DropShotPlugin.Log.LogInfo("Removed legacy character grid scroll wrapper.");
         }
-
-        return null;
-    }
-
-    private static RectTransform EnsureHierarchy(
-        Component grid,
-        RectTransform gridRt,
-        bool doubles,
-        out RectTransform viewportRt)
-    {
-        if (grid.transform.parent != null &&
-            grid.transform.parent.name == ViewportName &&
-            grid.transform.parent.parent != null &&
-            grid.transform.parent.parent.name == ScrollRootName)
+        catch (Exception ex)
         {
-            viewportRt = (RectTransform)grid.transform.parent;
-            var existingRoot = (RectTransform)grid.transform.parent.parent;
-            ApplyPanelAnchors(existingRoot, doubles);
-            return existingRoot;
+            DropShotPlugin.Log.LogWarning("Failed restoring character grid hierarchy: " + ex.Message);
+        }
+    }
+
+    private static void ScrollIndexIntoView(int index)
+    {
+        if (_grid == null || _cols <= 0)
+            return;
+
+        var row = index / _cols;
+        var rowStride = _cellY + _spacingY;
+        var visibleRows = Mathf.Max(1, Mathf.FloorToInt((_viewportHeight - _spacingY) / Mathf.Max(1f, rowStride)));
+        var contentRows = Mathf.Max(1, Mathf.CeilToInt(_grid.transform.childCount / (float)_cols));
+        var maxOffset = Mathf.Max(0f, (contentRows - visibleRows) * rowStride);
+
+        // Keep a 1-row margin when possible.
+        var firstVisible = Mathf.FloorToInt(_scrollOffsetY / rowStride);
+        var lastVisible = firstVisible + visibleRows - 1;
+
+        float target = _scrollOffsetY;
+        if (row < firstVisible)
+            target = row * rowStride;
+        else if (row > lastVisible)
+            target = Math.Max(0f, (row - visibleRows + 1) * rowStride);
+
+        target = Mathf.Clamp(target, 0f, maxOffset);
+        if (Mathf.Abs(target - _scrollOffsetY) < 0.5f)
+            return;
+
+        _scrollOffsetY = target;
+        ForceRelayout(_grid);
+        DropShotPlugin.Log.LogInfo($"Selection scroll → index={index} row={row} offsetY={_scrollOffsetY:0}");
+    }
+
+    private static int FindSelectedIndex(object menuManager)
+    {
+        var roster = AccessTools.Property(menuManager.GetType(), "qby")?.GetValue(menuManager) as System.Collections.IList
+                     ?? AccessTools.Field(menuManager.GetType(), "qby")?.GetValue(menuManager) as System.Collections.IList;
+        var players = AccessTools.Field(menuManager.GetType(), "Players")?.GetValue(menuManager) as System.Collections.IEnumerable
+                      ?? AccessTools.Property(menuManager.GetType(), "Players")?.GetValue(menuManager) as System.Collections.IEnumerable;
+        if (roster == null || players == null)
+            return -1;
+
+        string? selectedId = null;
+        foreach (var player in players)
+        {
+            var confirmed = AccessTools.Property(player.GetType(), "okg")?.GetValue(player) as bool?;
+            if (confirmed == true)
+                continue;
+            selectedId = AccessTools.Property(player.GetType(), "okf")?.GetValue(player) as string;
+            if (!string.IsNullOrEmpty(selectedId))
+                break;
         }
 
-        var originalParent = grid.transform.parent;
-        var siblingIndex = grid.transform.GetSiblingIndex();
+        if (string.IsNullOrEmpty(selectedId))
+            return -1;
 
-        // Preserve the grid's pre-wrap panel rect (Initialize only tweaks anchorMax).
-        var savedMin = gridRt.anchorMin;
-        var savedMax = gridRt.anchorMax;
-        var savedPivot = gridRt.pivot;
-        var savedOffsetMin = gridRt.offsetMin;
-        var savedOffsetMax = gridRt.offsetMax;
-        var savedPos = gridRt.anchoredPosition;
-        var savedSize = gridRt.sizeDelta;
+        for (var i = 0; i < roster.Count; i++)
+        {
+            var info = roster[i];
+            if (info == null)
+                continue;
+            var id = AccessTools.Field(info.GetType(), "id")?.GetValue(info) as string
+                     ?? AccessTools.Property(info.GetType(), "id")?.GetValue(info) as string;
+            if (string.Equals(id, selectedId, StringComparison.Ordinal))
+                return i;
+        }
 
-        var scrollRootGo = new GameObject(ScrollRootName, typeof(RectTransform));
-        var scrollRootRt = scrollRootGo.GetComponent<RectTransform>();
-        scrollRootGo.transform.SetParent(originalParent, false);
-        scrollRootGo.transform.SetSiblingIndex(siblingIndex);
-
-        scrollRootRt.anchorMin = savedMin;
-        scrollRootRt.anchorMax = new Vector2(doubles ? 0.7f : Mathf.Max(savedMax.x, 0.7f), savedMax.y);
-        if (!doubles)
-            scrollRootRt.anchorMax = new Vector2(1f, savedMax.y);
-        scrollRootRt.pivot = savedPivot;
-        scrollRootRt.offsetMin = savedOffsetMin;
-        scrollRootRt.offsetMax = savedOffsetMax;
-        scrollRootRt.anchoredPosition = savedPos;
-        scrollRootRt.sizeDelta = savedSize;
-        scrollRootRt.localScale = Vector3.one;
-        scrollRootRt.localRotation = Quaternion.identity;
-
-        var viewportGo = new GameObject(ViewportName, typeof(RectTransform));
-        viewportRt = viewportGo.GetComponent<RectTransform>();
-        viewportGo.transform.SetParent(scrollRootGo.transform, false);
-        StretchFull(viewportRt);
-        if (viewportGo.GetComponent<RectMask2D>() == null)
-            viewportGo.AddComponent<RectMask2D>();
-
-        grid.transform.SetParent(viewportGo.transform, false);
-        return scrollRootRt;
+        return -1;
     }
 
-    private static void ApplyPanelAnchors(RectTransform rt, bool doubles)
-    {
-        // Match CharacterMenuManager.Initialize: stretch left→right (or 70% in doubles).
-        rt.anchorMin = new Vector2(0f, 0f);
-        rt.anchorMax = new Vector2(doubles ? 0.7f : 1f, 1f);
-        rt.pivot = new Vector2(0.5f, 0.5f);
-        rt.offsetMin = Vector2.zero;
-        rt.offsetMax = Vector2.zero;
-        rt.localScale = Vector3.one;
-        rt.localRotation = Quaternion.identity;
-        rt.anchoredPosition = Vector2.zero;
-        rt.sizeDelta = Vector2.zero;
-    }
-
-    private static void ConfigureContent(RectTransform gridRt)
-    {
-        gridRt.anchorMin = new Vector2(0f, 1f);
-        gridRt.anchorMax = new Vector2(1f, 1f);
-        gridRt.pivot = new Vector2(0.5f, 1f);
-        gridRt.anchoredPosition = Vector2.zero;
-        gridRt.offsetMin = new Vector2(0f, gridRt.offsetMin.y);
-        gridRt.offsetMax = new Vector2(0f, 0f);
-        gridRt.localScale = Vector3.one;
-    }
-
-    private static void ResizeContent(Component grid, RectTransform gridRt, RectTransform scrollRootRt)
+    private static void CacheLayoutMetrics(Component grid, float width)
     {
         var cellSize = ReadVector2Field(grid, "CellSize", new Vector2(96f, 96f));
         var minSpacing = ReadIntField(grid, "MinSpacing", 8);
-        var childCount = grid.transform.childCount;
-        if (childCount <= 0)
-            return;
+        _cellY = cellSize.y;
 
-        var width = scrollRootRt.rect.width;
-        if (width < 8f)
-            return;
+        var nkw = AccessTools.Property(grid.GetType(), "nkw")?.GetValue(grid) as int?;
+        if (nkw is > 0)
+            _cols = nkw.Value;
+        else
+            _cols = Mathf.Max(1, Mathf.FloorToInt((width - minSpacing) / (cellSize.x + minSpacing)));
 
-        var cols = Mathf.Max(1, Mathf.FloorToInt((width - minSpacing) / (cellSize.x + minSpacing)));
-        var rows = Mathf.Max(1, Mathf.CeilToInt(childCount / (float)cols));
-        var spacing = (width - cellSize.x * cols) / (cols + 1);
-        if (spacing < 0f)
-            spacing = minSpacing;
+        var spacing = (width - cellSize.x * _cols) / (_cols + 1);
+        _spacingY = spacing < 0f ? minSpacing : spacing;
+    }
 
-        var height = spacing + rows * (cellSize.y + spacing);
-        var viewportHeight = Mathf.Max(scrollRootRt.rect.height, 1f);
-        height = Mathf.Max(height, viewportHeight);
-
-        gridRt.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, width);
-        gridRt.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, height);
-
+    private static void ForceRelayout(Component grid)
+    {
         if (grid is LayoutGroup layout)
-            layout.CalculateLayoutInputHorizontal();
-        LayoutRebuilder.ForceRebuildLayoutImmediate(gridRt);
-    }
-
-    private static void ConfigureScrollRect(GameObject scrollRoot, RectTransform viewportRt, RectTransform contentRt)
-    {
-        var scroll = scrollRoot.GetComponent<ScrollRect>() ?? scrollRoot.AddComponent<ScrollRect>();
-        scroll.viewport = viewportRt;
-        scroll.content = contentRt;
-        scroll.horizontal = false;
-        scroll.vertical = true;
-        scroll.movementType = ScrollRect.MovementType.Clamped;
-        scroll.scrollSensitivity = 40f;
-        scroll.inertia = true;
-        scroll.decelerationRate = 0.135f;
-        scroll.verticalScrollbar = null;
-        scroll.horizontalScrollbar = null;
-    }
-
-    private static void ScrollIndexIntoView(Component grid, int index)
-    {
-        var scroll = grid.GetComponentInParent<ScrollRect>();
-        var gridRt = grid.GetComponent<RectTransform>();
-        if (scroll == null || scroll.viewport == null || gridRt == null)
-            return;
-
-        var cellSize = ReadVector2Field(grid, "CellSize", new Vector2(96f, 96f));
-        var minSpacing = ReadIntField(grid, "MinSpacing", 8);
-        var width = Mathf.Max(1f, scroll.viewport.rect.width);
-        if (width < 8f)
-            return;
-
-        var cols = Mathf.Max(1, Mathf.FloorToInt((width - minSpacing) / (cellSize.x + minSpacing)));
-        var row = index / cols;
-        var spacing = (width - cellSize.x * cols) / (cols + 1);
-        if (spacing < 0f)
-            spacing = minSpacing;
-
-        var contentHeight = Mathf.Max(1f, gridRt.rect.height);
-        var viewportHeight = Mathf.Max(1f, scroll.viewport.rect.height);
-        if (contentHeight <= viewportHeight + 1f)
-        {
-            scroll.verticalNormalizedPosition = 1f;
-            return;
-        }
-
-        var rowTop = spacing + row * (cellSize.y + spacing);
-        var rowBottom = rowTop + cellSize.y;
-        var scrollable = contentHeight - viewportHeight;
-
-        var currentNorm = scroll.verticalNormalizedPosition;
-        var currentOffset = (1f - currentNorm) * scrollable;
-        var visibleTop = currentOffset;
-        var visibleBottom = currentOffset + viewportHeight;
-
-        var targetOffset = currentOffset;
-        if (rowTop < visibleTop)
-            targetOffset = rowTop - spacing;
-        else if (rowBottom > visibleBottom)
-            targetOffset = rowBottom - viewportHeight + spacing;
-
-        targetOffset = Mathf.Clamp(targetOffset, 0f, scrollable);
-        scroll.verticalNormalizedPosition = 1f - (targetOffset / scrollable);
-    }
-
-    private static void StretchFull(RectTransform rt)
-    {
-        rt.anchorMin = Vector2.zero;
-        rt.anchorMax = Vector2.one;
-        rt.pivot = new Vector2(0.5f, 0.5f);
-        rt.offsetMin = Vector2.zero;
-        rt.offsetMax = Vector2.zero;
-        rt.localScale = Vector3.one;
-        rt.localRotation = Quaternion.identity;
+            layout.CalculateLayoutInputHorizontal(); // postfix applies scroll offset
+        else
+            ApplyLayoutOffset(grid);
     }
 
     private static Vector2 ReadVector2Field(Component component, string name, Vector2 fallback)
@@ -358,6 +313,21 @@ internal static class CharacterGridScroll
             float f => Mathf.RoundToInt(f),
             _ => fallback
         };
+    }
+}
+
+[HarmonyPatch]
+internal static class CharacterGridLayoutScrollPatch
+{
+    private static MethodBase TargetMethod() =>
+        AccessTools.Method(AccessTools.TypeByName("CustomGridLayout"), "CalculateLayoutInputHorizontal")
+        ?? throw new MissingMethodException("CustomGridLayout.CalculateLayoutInputHorizontal");
+
+    [HarmonyPostfix]
+    private static void Postfix(object __instance)
+    {
+        if (__instance is Component grid)
+            CharacterGridScroll.ApplyLayoutOffset(grid);
     }
 }
 

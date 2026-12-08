@@ -81,9 +81,11 @@ internal static class CharacterGridPortraitFix
     {
         try
         {
+            CharacterGridScroll.RestoreOriginalHierarchy(__instance);
             ApplyToGrid(__instance);
+
             if (__instance is MonoBehaviour mb)
-                mb.StartCoroutine(SetupScrollAndPortraits(mb, __instance));
+                mb.StartCoroutine(SetupScrollAndPortraits(__instance));
         }
         catch (Exception ex)
         {
@@ -91,9 +93,8 @@ internal static class CharacterGridPortraitFix
         }
     }
 
-    private static IEnumerator SetupScrollAndPortraits(MonoBehaviour host, object instance)
+    private static IEnumerator SetupScrollAndPortraits(object instance)
     {
-        // Wait until RectTransforms have real sizes — wrapping at width=0 hides the grid.
         yield return CharacterGridScroll.EnsureScrollableWhenReady(instance);
         try
         {

@@ -6,3 +6,5 @@ tools/BepInEx_*.zip
 *.user
 *.suo
 .DS_Store
+
+dist/release/

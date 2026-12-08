@@ -1,15 +1,25 @@
 {
   "name": "DropShot Catalog",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "mods": [
     {
       "id": "dropshot-bwf-top20",
       "name": "BWF Top 20 Singles",
-      "version": "1.3.0",
+      "version": "1.4.1",
       "author": "DropShot",
-      "description": "BWF top 20 singles with official headshots. Hides stock players while enabled.",
+      "description": "BWF top 20 singles with headshots, rankings in UI, tuned stats. Hides stock players.",
       "tags": ["players", "official", "bwf", "rankings"],
       "localFolder": "mods/dropshot-bwf-top20"
+    },
+    {
+      "id": "dropshot-ai-spectator",
+      "name": "AI vs AI Spectator",
+      "version": "1.0.0",
+      "author": "DropShot",
+      "description": "Watch Quick matches with no human on court. Leave controllers in the middle, pick both sides, and let the AI play.",
+      "tags": ["gameplay", "ai", "spectator"],
+      "features": ["ai-spectator"],
+      "localFolder": "mods/dropshot-ai-spectator"
     },
     {
       "id": "dropshot-sample-players",
@@ -31,4 +41,3 @@
     }
   ]
 }
-

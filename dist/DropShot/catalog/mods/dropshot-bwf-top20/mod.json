@@ -1,9 +1,9 @@
 {
     "id":  "dropshot-bwf-top20",
     "name":  "BWF Top 20 Singles",
-    "version":  "1.3.0",
+    "version":  "1.4.1",
     "author":  "DropShot",
-    "description":  "BWF top 20 singles with official headshots. Hides stock players while enabled.",
+    "description":  "BWF top 20 singles with headshots, rankings in UI, tuned stats. Hides stock players.",
     "tags":  [
                  "players",
                  "official",

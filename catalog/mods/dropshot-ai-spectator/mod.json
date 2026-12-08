@@ -1,0 +1,9 @@
+{
+  "id": "dropshot-ai-spectator",
+  "name": "AI vs AI Spectator",
+  "version": "1.0.0",
+  "author": "DropShot",
+  "description": "Watch Quick matches with no human on court. Leave controllers in the middle, pick both sides, and let the AI play.",
+  "tags": ["gameplay", "ai", "spectator"],
+  "features": ["ai-spectator"]
+}
