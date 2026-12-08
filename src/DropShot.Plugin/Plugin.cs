@@ -25,7 +25,12 @@ public sealed class DropShotPlugin : BaseUnityPlugin
             Harmony = new Harmony(PluginInfo.Guid);
             TryPatch(typeof(CharacterPatches), "character");
             TryPatch(typeof(TournamentPatches), "tournament");
-            Log.LogInfo("DropShot initialization finished.");
+            TryPatch(typeof(PortraitPatches), "portrait");
+            TryPatch(typeof(ResourcesApiPortraitPatch), "resources-api");
+            TryPatch(typeof(CharacterGridPortraitFix), "character-grid");
+            TryPatch(typeof(CharacterGridScrollNavPatch), "character-grid-scroll");
+            TryPatch(typeof(CharacterMenuPlayableFilter), "character-playable-filter");
+            Log.LogInfo("DropShot initialization finished (v" + PluginInfo.Version + ").");
         }
         catch (Exception ex)
         {
@@ -74,7 +79,7 @@ internal static class PluginInfo
 {
     public const string Guid = "com.dropshot.purebadminton";
     public const string Name = "DropShot";
-    public const string Version = "0.1.0";
+    public const string Version = "0.1.6";
 }
 
 internal static class ModRuntime
@@ -99,10 +104,18 @@ internal static class ModRuntime
             }
 
             var library = new ModLibrary();
-            var (players, _) = library.LoadActiveModContent(profiles);
-            DropShotPlugin.Log.LogInfo($"Loaded {players.Count} player patch(es) from active profile.");
+            PortraitService.Reset();
+            RegisterPortraitFolders(profiles, library);
+            DropShotPlugin.Log.LogInfo($"Portrait folders registered: {PortraitService.FolderCount}");
+            var (players, _, hideDefaultPlayers) = library.LoadActiveModContent(profiles);
+            DropShotPlugin.Log.LogInfo(
+                $"Loaded {players.Count} player patch(es) from active profile. hideDefaultPlayers={hideDefaultPlayers}");
             DumpCharacters(roster);
-            roster = CharacterApplicator.Apply(roster, players, msg => DropShotPlugin.Log.LogInfo(msg));
+            roster = CharacterApplicator.Apply(
+                roster,
+                players,
+                hideDefaultPlayers,
+                msg => DropShotPlugin.Log.LogInfo(msg));
             _charactersApplied = true;
         }
         catch (Exception ex)
@@ -129,7 +142,7 @@ internal static class ModRuntime
             }
 
             var library = new ModLibrary();
-            var (_, tournamentPatches) = library.LoadActiveModContent(profiles);
+            var (_, tournamentPatches, _) = library.LoadActiveModContent(profiles);
             DropShotPlugin.Log.LogInfo($"Loaded {tournamentPatches.Count} tournament patch(es) from active profile.");
             DumpTournaments(tournaments);
             tournaments = TournamentApplicator.Apply(tournaments, tournamentPatches, msg => DropShotPlugin.Log.LogInfo(msg));
@@ -140,6 +153,24 @@ internal static class ModRuntime
             DropShotPlugin.Log.LogError("Failed applying tournament mods: " + ex);
             _tournamentsApplied = true;
         }
+    }
+
+    private static void RegisterPortraitFolders(ProfileStore profiles, ModLibrary library)
+    {
+        var active = profiles.GetActive();
+        if (active.ProfileId == DropShotPaths.DefaultProfileId)
+            return;
+
+        var profile = profiles.Get(active.ProfileId);
+        foreach (var modId in profile.EnabledModIds)
+        {
+            var mod = library.GetInstalled(modId);
+            if (mod == null)
+                continue;
+            PortraitService.AddPortraitFolder(Path.Combine(mod.InstallPath, "portraits"));
+        }
+
+        PortraitService.AddPortraitFolder(Path.Combine(DropShotPaths.AppDataRoot, "portraits"));
     }
 
     private static void DumpCharacters(CharacterInfo[] roster)

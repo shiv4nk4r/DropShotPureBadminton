@@ -1,11 +1,9 @@
 using DropShot.Core;
-using Newtonsoft.Json;
 
 namespace DropShot.Plugin;
 
 internal static class CharacterApplicator
 {
-    // Fallback pools when an exact country match is missing in the base roster.
     private static readonly Dictionary<string, string[]> AppearanceGroups = new(StringComparer.OrdinalIgnoreCase)
     {
         ["CHN"] = new[] { "CHN", "TWN", "HKG", "SGP", "MYS" },
@@ -29,15 +27,27 @@ internal static class CharacterApplicator
         ["AUS"] = new[] { "AUS", "NZL", "GBR", "CAN" }
     };
 
-    public static CharacterInfo[] Apply(CharacterInfo[] roster, IReadOnlyList<PlayerPatch> patches, Action<string> log)
+    private static readonly HashSet<string> PreferDeeperSkin = new(StringComparer.OrdinalIgnoreCase)
     {
-        if (patches.Count == 0)
+        "IND", "SRI", "PAK", "BAN", "THA", "IDN", "MYS", "SGP", "VNM"
+    };
+
+    public static CharacterInfo[] Apply(
+        CharacterInfo[] roster,
+        IReadOnlyList<PlayerPatch> patches,
+        bool hideDefaultPlayers,
+        Action<string> log)
+    {
+        if (patches.Count == 0 && !hideDefaultPlayers)
             return roster;
 
         var list = roster.ToList();
         var byId = list.ToDictionary(c => c.id, StringComparer.Ordinal);
         var created = 0;
         var updated = 0;
+        var patchedIds = new HashSet<string>(
+            patches.Select(p => p.Id).Where(id => !string.IsNullOrWhiteSpace(id)),
+            StringComparer.OrdinalIgnoreCase);
 
         foreach (var patch in patches)
         {
@@ -59,15 +69,22 @@ internal static class CharacterApplicator
                     continue;
                 }
 
-                character = Clone(template);
+                character = CloneAppearance(template);
                 character.id = patch.Id;
                 character.fake = false;
                 character.isCustomizable = false;
                 character.isPlayable = patch.IsPlayable ?? true;
+                character.locked = false;
                 list.Add(character);
                 byId[character.id] = character;
+                PortraitService.RegisterDonor(character.id, template.id);
                 created++;
-                log($"Cloned '{patch.Id}' look from {template.firstName} {template.lastName} ({template.id}, {template.country}/{template.gender}).");
+                log($"Cloned '{patch.Id}' look from {template.firstName} {template.lastName} ({template.id}, {template.country}/{template.gender}, model={template.modelId}, tint={template.skinTintId}).");
+            }
+            else if (PortraitService.Resolve(patch.Id) == null &&
+                     !string.IsNullOrWhiteSpace(patch.CloneFromId))
+            {
+                PortraitService.RegisterDonor(patch.Id, patch.CloneFromId!);
             }
 
             var countryBefore = character.country;
@@ -81,8 +98,69 @@ internal static class CharacterApplicator
             updated++;
         }
 
+        var hidden = 0;
+        if (hideDefaultPlayers)
+        {
+            foreach (var character in list)
+            {
+                if (patchedIds.Contains(character.id) || IsDropShotId(character.id))
+                    continue;
+                if (!character.isPlayable)
+                    continue;
+                character.isPlayable = false;
+                hidden++;
+            }
+
+            log($"Hid {hidden} default playable character(s) from selection.");
+        }
+
         log($"Characters applied: {updated} patched, {created} created.");
         return list.ToArray();
+    }
+
+    private static CharacterInfo CloneAppearance(CharacterInfo source)
+    {
+        var clone = new CharacterInfo
+        {
+            id = source.id,
+            modelId = source.modelId,
+            fake = source.fake,
+            isPlayable = source.isPlayable,
+            isCustomizable = source.isCustomizable,
+            firstName = source.firstName,
+            lastName = source.lastName,
+            lastNameFirst = source.lastNameFirst,
+            country = source.country,
+            gender = source.gender,
+            height = source.height,
+            birthDate = source.birthDate,
+            leftHanded = source.leftHanded,
+            skinTintId = source.skinTintId,
+            haircut = source.haircut,
+            hairColor = source.hairColor,
+            beardType = source.beardType,
+            beardColor = source.beardColor,
+            eyesColor = source.eyesColor,
+            eyebrowsId = source.eyebrowsId,
+            singlePoints = source.singlePoints,
+            stats = source.stats == null
+                ? null
+                : new CharacterStats
+                {
+                    defense = source.stats.defense,
+                    power = source.stats.power,
+                    precision = source.stats.precision,
+                    speed = source.stats.speed,
+                    stamina = source.stats.stamina
+                },
+            outfit = source.outfit?.ftu(),
+            blendShapes = source.blendShapes == null
+                ? null
+                : new Dictionary<string, int>(source.blendShapes),
+            serveReceiveId = source.serveReceiveId,
+            locked = false
+        };
+        return clone;
     }
 
     private static CharacterInfo? FindAppearanceTemplate(
@@ -100,12 +178,10 @@ internal static class CharacterApplicator
         if (candidates.Count == 0)
             candidates = roster;
 
-        // 1) Exact country + gender
-        var match = PickBest(candidates, gender, country, patch.Height, exactCountry: true);
+        var match = PickBest(candidates, gender, country, patch.Height, patch.Id, exactCountry: true);
         if (match != null)
             return match;
 
-        // 2) Appearance group / neighboring countries + gender
         if (!string.IsNullOrWhiteSpace(country))
         {
             var group = GetAppearanceGroup(country!);
@@ -114,11 +190,11 @@ internal static class CharacterApplicator
                 gender,
                 country,
                 patch.Height,
+                patch.Id,
                 exactCountry: false);
             if (match != null)
                 return match;
 
-            // 3) Same continent via game Countries table
             var continent = TryGetContinent(country!);
             if (continent != null)
             {
@@ -127,14 +203,14 @@ internal static class CharacterApplicator
                     gender,
                     country,
                     patch.Height,
+                    patch.Id,
                     exactCountry: false);
                 if (match != null)
                     return match;
             }
         }
 
-        // 4) Same gender fallback
-        return PickBest(candidates, gender, country: null, patch.Height, exactCountry: false)
+        return PickBest(candidates, gender, country: null, patch.Height, patch.Id, exactCountry: false)
                ?? candidates.FirstOrDefault(c => c.isPlayable)
                ?? candidates.FirstOrDefault();
     }
@@ -144,6 +220,7 @@ internal static class CharacterApplicator
         string gender,
         string? country,
         int? targetHeight,
+        string patchId,
         bool exactCountry)
     {
         var filtered = source.Where(c => string.Equals(c.gender, gender, StringComparison.OrdinalIgnoreCase));
@@ -154,20 +231,30 @@ internal static class CharacterApplicator
         if (list.Count == 0)
             return null;
 
-        // Prefer stock playable faces, then closest height.
+        var preferDeep = !string.IsNullOrWhiteSpace(country) && PreferDeeperSkin.Contains(country!);
+        var seed = StableHash(patchId);
+
         return list
-            .OrderByDescending(c => c.isPlayable)
+            .OrderByDescending(c => preferDeep ? c.skinTintId : 0)
             .ThenBy(c => targetHeight.HasValue ? Math.Abs(c.height - targetHeight.Value) : 0)
-            .ThenBy(c => c.id)
+            .ThenBy(c => StableHash(patchId + "|" + c.id) ^ seed)
+            .ThenByDescending(c => !string.IsNullOrEmpty(c.modelId))
             .First();
     }
 
-    private static string[] GetAppearanceGroup(string country)
+    private static int StableHash(string value)
     {
-        if (AppearanceGroups.TryGetValue(country, out var group))
-            return group;
-        return new[] { country };
+        unchecked
+        {
+            var hash = 23;
+            foreach (var ch in value)
+                hash = hash * 31 + ch;
+            return hash;
+        }
     }
+
+    private static string[] GetAppearanceGroup(string country) =>
+        AppearanceGroups.TryGetValue(country, out var group) ? group : new[] { country };
 
     private static string? TryGetContinent(string? countryCode)
     {
@@ -175,8 +262,7 @@ internal static class CharacterApplicator
             return null;
         try
         {
-            var country = Countries.fxw(countryCode);
-            return country?.continent;
+            return Countries.fxw(countryCode)?.continent;
         }
         catch
         {
@@ -196,21 +282,13 @@ internal static class CharacterApplicator
         }
         catch
         {
-            // Outfit apply is best-effort; keep cloned look if country data is missing.
+            // best effort
         }
     }
 
     private static bool IsDropShotId(string id) =>
         id.StartsWith("bwf_", StringComparison.OrdinalIgnoreCase) ||
         id.StartsWith("ds_", StringComparison.OrdinalIgnoreCase);
-
-    private static CharacterInfo Clone(CharacterInfo source)
-    {
-        var json = JsonConvert.SerializeObject(source);
-        var clone = JsonConvert.DeserializeObject<CharacterInfo>(json)
-            ?? throw new InvalidOperationException("Failed to clone CharacterInfo.");
-        return clone;
-    }
 
     private static void ApplyFields(CharacterInfo character, PlayerPatch patch)
     {
@@ -227,8 +305,6 @@ internal static class CharacterApplicator
         if (patch.ServeReceiveId.HasValue) character.serveReceiveId = patch.ServeReceiveId.Value;
         if (patch.IsPlayable.HasValue) character.isPlayable = patch.IsPlayable.Value;
 
-        // Only override hair/eyes/beard when the mod sets them. Country-matched clones
-        // keep the stock face when these are omitted.
         if (!string.IsNullOrWhiteSpace(patch.Haircut) && Enum.TryParse(patch.Haircut, true, out HaircutType haircut))
             character.haircut = haircut;
         if (!string.IsNullOrWhiteSpace(patch.BeardType) && Enum.TryParse(patch.BeardType, true, out BeardType beard))

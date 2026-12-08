@@ -40,7 +40,7 @@ public partial class MainWindow : Window
             FooterText.Text = $"Library: {DropShotPaths.AppDataRoot}";
 
             _catalogIndex = await _catalog.LoadAsync();
-            SeedBundledModsIntoLibrary();
+            SeedBundledModsIntoLibraryOnce();
             RebuildProfiles();
             RebuildMods();
         }
@@ -55,11 +55,29 @@ public partial class MainWindow : Window
         var gameOk = _installer.IsGamePathValid(_settings.GamePath);
         var fw = gameOk && _installer.IsFrameworkInstalled(_settings.GamePath);
         var plugin = gameOk && _installer.IsPluginInstalled(_settings.GamePath);
-        return $"Game: {(gameOk ? _settings.GamePath : "not found")}  |  BepInEx: {(fw ? "installed" : "missing")}  |  Plugin: {(plugin ? "installed" : "missing")}";
+        var pluginVersion = plugin ? _installer.TryGetPluginVersion(_settings.GamePath) : null;
+        var bundledDll = FindPluginDll();
+        var bundledVersion = bundledDll == null ? null : GameInstaller.TryReadDropShotPluginVersion(bundledDll);
+        string pluginLabel;
+        if (!plugin)
+            pluginLabel = "missing";
+        else if (string.IsNullOrWhiteSpace(pluginVersion))
+            pluginLabel = "installed";
+        else if (!string.IsNullOrWhiteSpace(bundledVersion) &&
+                 !string.Equals(pluginVersion, bundledVersion, StringComparison.Ordinal))
+            pluginLabel = $"{pluginVersion} (update available: {bundledVersion})";
+        else
+            pluginLabel = pluginVersion;
+        return $"Game: {(gameOk ? _settings.GamePath : "not found")}  |  BepInEx: {(fw ? "installed" : "missing")}  |  Plugin: {pluginLabel}";
     }
 
-    private void SeedBundledModsIntoLibrary()
+    private void SeedBundledModsIntoLibraryOnce()
     {
+        // Only auto-install catalog mods on first launch. Uninstall must stick.
+        var marker = Path.Combine(DropShotPaths.AppDataRoot, ".catalog-seeded");
+        if (File.Exists(marker))
+            return;
+
         foreach (var entry in _catalogIndex.Mods)
         {
             if (string.IsNullOrWhiteSpace(entry.LocalFolder) || !Directory.Exists(entry.LocalFolder))
@@ -69,6 +87,8 @@ public partial class MainWindow : Window
             try { _library.InstallFromFolder(entry.LocalFolder); }
             catch { /* ignore seed failures */ }
         }
+
+        File.WriteAllText(marker, DateTime.UtcNow.ToString("O"));
     }
 
     private void RebuildProfiles()
@@ -106,15 +126,18 @@ public partial class MainWindow : Window
 
         foreach (var entry in _catalogIndex.Mods)
         {
+            installed.TryGetValue(entry.Id, out var installedMod);
             rows[entry.Id] = CreateModRow(
                 entry.Id,
-                entry.Name,
-                entry.Version,
-                entry.Author,
-                entry.Description,
-                installed.ContainsKey(entry.Id),
+                installedMod?.Manifest.Name ?? entry.Name,
+                installedMod?.Manifest.Version ?? entry.Version,
+                installedMod?.Manifest.Author ?? entry.Author,
+                installedMod?.Manifest.Description ?? entry.Description,
+                installedMod != null,
                 enabled.Contains(entry.Id),
-                isDefaultProfile);
+                isDefaultProfile,
+                entry.Version,
+                installedMod?.Manifest.Version);
         }
 
         foreach (var mod in installed.Values)
@@ -129,7 +152,9 @@ public partial class MainWindow : Window
                 mod.Manifest.Description,
                 true,
                 enabled.Contains(mod.Manifest.Id),
-                isDefaultProfile);
+                isDefaultProfile,
+                catalogVersion: null,
+                installedVersion: mod.Manifest.Version);
         }
 
         _modRows = new ObservableCollection<ModRow>(
@@ -148,17 +173,26 @@ public partial class MainWindow : Window
         string description,
         bool isInstalled,
         bool isEnabled,
-        bool isDefaultProfile)
+        bool isDefaultProfile,
+        string? catalogVersion,
+        string? installedVersion)
     {
+        var updateAvailable = isInstalled
+            && !string.IsNullOrWhiteSpace(catalogVersion)
+            && !string.IsNullOrWhiteSpace(installedVersion)
+            && !string.Equals(catalogVersion, installedVersion, StringComparison.OrdinalIgnoreCase)
+            && IsNewerVersion(catalogVersion!, installedVersion!);
+
         var row = new ModRow
         {
             Id = id,
             Name = name,
-            Version = version,
+            Version = updateAvailable ? $"{installedVersion} → {catalogVersion}" : version,
             Author = author,
             Description = description,
             IsInstalled = isInstalled,
-            IsEnabled = isEnabled && !isDefaultProfile
+            IsEnabled = isEnabled && !isDefaultProfile,
+            CatalogVersion = catalogVersion ?? ""
         };
 
         if (!isInstalled)
@@ -168,12 +202,25 @@ public partial class MainWindow : Window
             row.StatusForeground = BrushFrom("#9BB0BC");
             row.InstallVisibility = Visibility.Visible;
         }
+        else if (updateAvailable)
+        {
+            row.Status = "UPDATE AVAILABLE";
+            row.StatusBackground = BrushFrom("#1A3A4A");
+            row.StatusForeground = BrushFrom("#7CC8FF");
+            row.UpdateVisibility = Visibility.Visible;
+            row.UninstallVisibility = Visibility.Visible;
+            if (row.IsEnabled)
+                row.DisableVisibility = isDefaultProfile ? Visibility.Collapsed : Visibility.Visible;
+            else
+                row.EnableVisibility = isDefaultProfile ? Visibility.Collapsed : Visibility.Visible;
+        }
         else if (row.IsEnabled)
         {
             row.Status = "ENABLED";
             row.StatusBackground = BrushFrom("#1F6B45");
             row.StatusForeground = BrushFrom("#7CFFB2");
             row.DisableVisibility = isDefaultProfile ? Visibility.Collapsed : Visibility.Visible;
+            row.UninstallVisibility = Visibility.Visible;
         }
         else
         {
@@ -181,9 +228,26 @@ public partial class MainWindow : Window
             row.StatusBackground = BrushFrom("#3A2A1A");
             row.StatusForeground = BrushFrom("#FFB86B");
             row.EnableVisibility = isDefaultProfile ? Visibility.Collapsed : Visibility.Visible;
+            row.UninstallVisibility = Visibility.Visible;
         }
 
         return row;
+    }
+
+    private static bool IsNewerVersion(string candidate, string current)
+    {
+        if (Version.TryParse(NormalizeVersion(candidate), out var a) &&
+            Version.TryParse(NormalizeVersion(current), out var b))
+            return a > b;
+        return !string.Equals(candidate, current, StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static string NormalizeVersion(string value)
+    {
+        var parts = value.Trim().Split('.', StringSplitOptions.RemoveEmptyEntries).ToList();
+        while (parts.Count < 3)
+            parts.Add("0");
+        return string.Join(".", parts.Take(4));
     }
 
     private static SolidColorBrush BrushFrom(string hex)
@@ -246,22 +310,49 @@ public partial class MainWindow : Window
 
         try
         {
-            var entry = _catalogIndex.Mods.FirstOrDefault(m => m.Id == row.Id);
-            if (entry != null)
-                _catalog.InstallCatalogEntry(entry, _library);
-            else if (_library.GetInstalled(row.Id) == null)
-                throw new InvalidOperationException("This mod is not in the catalog and is not installed.");
-
-            var profile = GetSelectedProfile();
-            if (profile != null && !profile.IsDefault)
-                _profiles.EnableMod(profile.Id, row.Id);
-
+            InstallOrUpdateMod(row.Id, enableIfPossible: true);
             _ = RefreshAsync();
         }
         catch (Exception ex)
         {
             MessageBox.Show(this, ex.Message, "DropShot", MessageBoxButton.OK, MessageBoxImage.Error);
         }
+    }
+
+    private void UpdateMod_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Button { Tag: ModRow row })
+            return;
+
+        try
+        {
+            InstallOrUpdateMod(row.Id, enableIfPossible: false);
+            MessageBox.Show(
+                this,
+                $"'{row.Name}' updated to {_library.GetInstalled(row.Id)?.Manifest.Version ?? row.CatalogVersion}.",
+                "DropShot");
+            _ = RefreshAsync();
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(this, ex.Message, "DropShot", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+    }
+
+    private void InstallOrUpdateMod(string modId, bool enableIfPossible)
+    {
+        var entry = _catalogIndex.Mods.FirstOrDefault(m => m.Id == modId);
+        if (entry != null)
+            _catalog.InstallCatalogEntry(entry, _library);
+        else if (_library.GetInstalled(modId) == null)
+            throw new InvalidOperationException("This mod is not in the catalog and is not installed.");
+
+        if (!enableIfPossible)
+            return;
+
+        var profile = GetSelectedProfile();
+        if (profile != null && !profile.IsDefault)
+            _profiles.EnableMod(profile.Id, modId);
     }
 
     private void EnableMod_Click(object sender, RoutedEventArgs e)
@@ -296,6 +387,34 @@ public partial class MainWindow : Window
             return;
         _profiles.DisableMod(profile.Id, row.Id);
         _ = RefreshAsync();
+    }
+
+    private void UninstallMod_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Button { Tag: ModRow row })
+            return;
+
+        if (_library.GetInstalled(row.Id) == null)
+            return;
+
+        var confirm = MessageBox.Show(
+            this,
+            $"Uninstall '{row.Name}' from the library?\n\nIt will also be disabled on every profile.",
+            "DropShot",
+            MessageBoxButton.YesNo,
+            MessageBoxImage.Warning);
+        if (confirm != MessageBoxResult.Yes)
+            return;
+
+        try
+        {
+            _library.Uninstall(row.Id, _profiles);
+            _ = RefreshAsync();
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(this, ex.Message, "DropShot", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
     }
 
     private void ImportMod_Click(object sender, RoutedEventArgs e)
@@ -346,7 +465,37 @@ public partial class MainWindow : Window
         try
         {
             EnsureFrameworkAndPlugin();
-            MessageBox.Show(this, "BepInEx and DropShot plugin are installed.", "DropShot");
+            var version = _installer.TryGetPluginVersion(_settings.GamePath) ?? "unknown";
+            MessageBox.Show(this, $"BepInEx and DropShot plugin are installed.\nPlugin version: {version}", "DropShot");
+            _ = RefreshAsync();
+        }
+        catch (Exception ex)
+        {
+            MessageBox.Show(this, ex.Message, "DropShot", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+    }
+
+    private void UpdatePlugin_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            if (!_installer.IsGamePathValid(_settings.GamePath))
+                throw new InvalidOperationException("Set a valid Pure Badminton path in Settings.");
+
+            if (!_installer.IsFrameworkInstalled(_settings.GamePath))
+            {
+                EnsureFrameworkAndPlugin();
+            }
+            else
+            {
+                UpdatePluginOnly();
+            }
+
+            var version = _installer.TryGetPluginVersion(_settings.GamePath) ?? "unknown";
+            MessageBox.Show(
+                this,
+                $"DropShot plugin updated to {version}.\nRestart Pure Badminton if it is already running.",
+                "DropShot");
             _ = RefreshAsync();
         }
         catch (Exception ex)
@@ -395,12 +544,26 @@ public partial class MainWindow : Window
             _installer.InstallFramework(_settings.GamePath, frameworkRoot);
         }
 
+        UpdatePluginOnly();
+    }
+
+    private void UpdatePluginOnly()
+    {
         var pluginDll = FindPluginDll();
         var coreDll = FindCoreDll();
         if (pluginDll == null)
             throw new InvalidOperationException("DropShot.Plugin.dll was not found. Build the plugin project first.");
 
+        var bundledVersion = GameInstaller.TryReadDropShotPluginVersion(pluginDll);
         _installer.InstallPlugin(_settings.GamePath, pluginDll, coreDll);
+
+        var installedVersion = _installer.TryGetPluginVersion(_settings.GamePath);
+        if (!string.IsNullOrWhiteSpace(bundledVersion) &&
+            !string.Equals(bundledVersion, installedVersion, StringComparison.Ordinal))
+        {
+            throw new InvalidOperationException(
+                $"Plugin copy failed. Bundled {bundledVersion}, installed {installedVersion ?? "missing"}.");
+        }
     }
 
     private static string? FindFrameworkRoot()
@@ -477,7 +640,10 @@ public sealed class ModRow
     public Brush StatusForeground { get; set; } = Brushes.White;
     public bool IsInstalled { get; set; }
     public bool IsEnabled { get; set; }
+    public string CatalogVersion { get; set; } = "";
     public Visibility InstallVisibility { get; set; } = Visibility.Collapsed;
+    public Visibility UpdateVisibility { get; set; } = Visibility.Collapsed;
     public Visibility EnableVisibility { get; set; } = Visibility.Collapsed;
     public Visibility DisableVisibility { get; set; } = Visibility.Collapsed;
+    public Visibility UninstallVisibility { get; set; } = Visibility.Collapsed;
 }

@@ -56,6 +56,12 @@ public sealed class CatalogEntry
 
 public sealed class PlayerModFile
 {
+    /// <summary>
+    /// When true, stock/original playable characters are set to isPlayable=false
+    /// so only this mod's players appear in Player selection.
+    /// </summary>
+    public bool HideDefaultPlayers { get; set; }
+
     public List<PlayerPatch> Players { get; set; } = new();
 }
 

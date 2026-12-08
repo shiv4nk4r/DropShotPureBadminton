@@ -32,6 +32,14 @@
       <HintPath>D:\SteamLibrary\steamapps\common\Pure Badminton\Pure Badminton_Data\Managed\UnityEngine.CoreModule.dll</HintPath>
       <Private>false</Private>
     </Reference>
+    <Reference Include="UnityEngine.UI">
+      <HintPath>D:\SteamLibrary\steamapps\common\Pure Badminton\Pure Badminton_Data\Managed\UnityEngine.UI.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine.UIModule">
+      <HintPath>D:\SteamLibrary\steamapps\common\Pure Badminton\Pure Badminton_Data\Managed\UnityEngine.UIModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
     <Reference Include="Newtonsoft.Json">
       <HintPath>D:\SteamLibrary\steamapps\common\Pure Badminton\Pure Badminton_Data\Managed\Newtonsoft.Json.dll</HintPath>
       <Private>false</Private>

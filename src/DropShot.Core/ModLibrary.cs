@@ -81,13 +81,16 @@ public sealed class ModLibrary
         ZipFile.CreateFromDirectory(modFolder, destinationDsmod, CompressionLevel.Optimal, includeBaseDirectory: false);
     }
 
-    public IReadOnlyList<PlayerPatch> LoadPlayers(InstalledModInfo mod)
+    public IReadOnlyList<PlayerPatch> LoadPlayers(InstalledModInfo mod) =>
+        LoadPlayerModFile(mod).Players;
+
+    public PlayerModFile LoadPlayerModFile(InstalledModInfo mod)
     {
         var path = Path.Combine(mod.InstallPath, "players.json");
         if (!File.Exists(path))
-            return Array.Empty<PlayerPatch>();
-        var file = JsonConvert.DeserializeObject<PlayerModFile>(File.ReadAllText(path), JsonDefaults.Settings);
-        return file?.Players ?? new List<PlayerPatch>();
+            return new PlayerModFile();
+        return JsonConvert.DeserializeObject<PlayerModFile>(File.ReadAllText(path), JsonDefaults.Settings)
+               ?? new PlayerModFile();
     }
 
     public IReadOnlyList<TournamentPatch> LoadTournaments(InstalledModInfo mod)
@@ -99,25 +102,30 @@ public sealed class ModLibrary
         return file?.Tournaments ?? new List<TournamentPatch>();
     }
 
-    public (IReadOnlyList<PlayerPatch> Players, IReadOnlyList<TournamentPatch> Tournaments) LoadActiveModContent(ProfileStore profiles)
+    public (IReadOnlyList<PlayerPatch> Players, IReadOnlyList<TournamentPatch> Tournaments, bool HideDefaultPlayers)
+        LoadActiveModContent(ProfileStore profiles)
     {
         var active = profiles.GetActive();
         if (active.ProfileId == DropShotPaths.DefaultProfileId)
-            return (Array.Empty<PlayerPatch>(), Array.Empty<TournamentPatch>());
+            return (Array.Empty<PlayerPatch>(), Array.Empty<TournamentPatch>(), false);
 
         var profile = profiles.Get(active.ProfileId);
         var players = new List<PlayerPatch>();
         var tournaments = new List<TournamentPatch>();
+        var hideDefaultPlayers = false;
         foreach (var modId in profile.EnabledModIds)
         {
             var mod = GetInstalled(modId);
             if (mod == null)
                 continue;
-            players.AddRange(LoadPlayers(mod));
+            var playerFile = LoadPlayerModFile(mod);
+            if (playerFile.HideDefaultPlayers)
+                hideDefaultPlayers = true;
+            players.AddRange(playerFile.Players);
             tournaments.AddRange(LoadTournaments(mod));
         }
 
-        return (players, tournaments);
+        return (players, tournaments, hideDefaultPlayers);
     }
 
     private static InstalledModInfo? TryReadInstalled(string folder)

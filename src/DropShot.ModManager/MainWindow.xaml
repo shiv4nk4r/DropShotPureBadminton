@@ -21,6 +21,7 @@
       </StackPanel>
       <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
         <Button Content="Install Framework" Style="{StaticResource GhostButton}" Click="InstallFramework_Click"/>
+        <Button Content="Update Plugin" Style="{StaticResource GhostButton}" Click="UpdatePlugin_Click"/>
         <Button Content="Play" Style="{StaticResource PrimaryButton}" Click="Play_Click"/>
       </StackPanel>
     </DockPanel>
@@ -101,7 +102,7 @@
                     SelectionMode="Single">
             <DataGrid.Columns>
               <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="*"/>
-              <DataGridTextColumn Header="Version" Binding="{Binding Version}" Width="70"/>
+              <DataGridTextColumn Header="Version" Binding="{Binding Version}" Width="110"/>
               <DataGridTextColumn Header="Author" Binding="{Binding Author}" Width="100"/>
               <DataGridTemplateColumn Header="Status" Width="130">
                 <DataGridTemplateColumn.CellTemplate>
@@ -119,19 +120,25 @@
                   </DataTemplate>
                 </DataGridTemplateColumn.CellTemplate>
               </DataGridTemplateColumn>
-              <DataGridTemplateColumn Header="Actions" Width="140">
+              <DataGridTemplateColumn Header="Actions" Width="300">
                 <DataGridTemplateColumn.CellTemplate>
                   <DataTemplate>
                     <StackPanel Orientation="Horizontal">
                       <Button Content="Install" Style="{StaticResource PrimaryButton}"
-                              Tag="{Binding}" Click="InstallMod_Click" Margin="0,4,0,4"
+                              Tag="{Binding}" Click="InstallMod_Click" Margin="0,4,6,4"
                               Visibility="{Binding InstallVisibility}"/>
+                      <Button Content="Update" Style="{StaticResource PrimaryButton}"
+                              Tag="{Binding}" Click="UpdateMod_Click" Margin="0,4,6,4"
+                              Visibility="{Binding UpdateVisibility}"/>
                       <Button Content="Enable" Style="{StaticResource PrimaryButton}"
-                              Tag="{Binding}" Click="EnableMod_Click" Margin="0,4,0,4"
+                              Tag="{Binding}" Click="EnableMod_Click" Margin="0,4,6,4"
                               Visibility="{Binding EnableVisibility}"/>
                       <Button Content="Disable" Style="{StaticResource DangerButton}"
-                              Tag="{Binding}" Click="DisableMod_Click" Margin="0,4,0,4"
+                              Tag="{Binding}" Click="DisableMod_Click" Margin="0,4,6,4"
                               Visibility="{Binding DisableVisibility}"/>
+                      <Button Content="Uninstall" Style="{StaticResource GhostButton}"
+                              Tag="{Binding}" Click="UninstallMod_Click" Margin="0,4,0,4"
+                              Visibility="{Binding UninstallVisibility}"/>
                     </StackPanel>
                   </DataTemplate>
                 </DataGridTemplateColumn.CellTemplate>

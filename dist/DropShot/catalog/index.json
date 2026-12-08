@@ -5,9 +5,9 @@
     {
       "id": "dropshot-bwf-top20",
       "name": "BWF Top 20 Singles",
-      "version": "1.0.0",
+      "version": "1.3.0",
       "author": "DropShot",
-      "description": "BWF men's and women's singles top 20 (1 Dec 2026) as career opponents.",
+      "description": "BWF top 20 singles with official headshots. Hides stock players while enabled.",
       "tags": ["players", "official", "bwf", "rankings"],
       "localFolder": "mods/dropshot-bwf-top20"
     },
@@ -31,3 +31,4 @@
     }
   ]
 }
+

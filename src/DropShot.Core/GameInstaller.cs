@@ -20,6 +20,45 @@ public sealed class GameInstaller
         return File.Exists(Path.Combine(gamePath, "BepInEx", "plugins", "DropShot.Plugin.dll"));
     }
 
+    public string? TryGetPluginVersion(string gamePath)
+    {
+        var dll = Path.Combine(gamePath, "BepInEx", "plugins", "DropShot.Plugin.dll");
+        return TryReadDropShotPluginVersion(dll);
+    }
+
+    public static string? TryReadDropShotPluginVersion(string dllPath)
+    {
+        if (string.IsNullOrWhiteSpace(dllPath) || !File.Exists(dllPath))
+            return null;
+
+        try
+        {
+            // Prefer the runtime log string we control: "... finished (v0.1.3)."
+            var text = System.Text.Encoding.Unicode.GetString(File.ReadAllBytes(dllPath));
+            var match = System.Text.RegularExpressions.Regex.Match(
+                text,
+                @"DropShot initialization finished \(v(\d+\.\d+\.\d+)\)");
+            if (match.Success)
+                return match.Groups[1].Value;
+
+            // BepInPlugin("...", "...", "0.1.3") — take the last 0.x.y near the plugin guid.
+            var guidIndex = text.IndexOf("com.dropshot.purebadminton", StringComparison.Ordinal);
+            if (guidIndex >= 0)
+            {
+                var window = text.Substring(guidIndex, Math.Min(200, text.Length - guidIndex));
+                match = System.Text.RegularExpressions.Regex.Match(window, @"\b(0\.\d+\.\d+)\b");
+                if (match.Success)
+                    return match.Groups[1].Value;
+            }
+
+            return null;
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
     public void InstallFramework(string gamePath, string bepinexPackageRoot)
     {
         if (!IsGamePathValid(gamePath))
